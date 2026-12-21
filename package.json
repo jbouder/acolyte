@@ -51,7 +51,7 @@
     "@babel/preset-typescript": "^8.1.8",
     "@biomejs/biome": "2.6.11",
     "@cloudflare/puppeteer": "^2.0.1",
-    "@cloudflare/vite-plugin": "^1.72.0",
+    "@cloudflare/vite-plugin": "^2.2.0",
     "@tailwindcss/postcss": "^4",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
