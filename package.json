@@ -19,7 +19,7 @@
     "check:ci": "biome check ."
   },
   "dependencies": {
-    "@base-ui/react": "^1.9.0",
+    "@base-ui/react": "^1.10.0",
     "@mlc-ai/web-llm": "^0.2.89",
     "@phosphor-icons/react": "^2.1.10",
     "@tailwindcss/typography": "^0.5.20",
@@ -31,7 +31,7 @@
     "cmdk": "^1.1.1",
     "idb": "^8.0.4",
     "jsonwebtoken": "^9.0.3",
-    "lucide-react": "^1.90.0",
+    "lucide-react": "^1.94.0",
     "mermaid": "^12.4.1",
     "next-themes": "^0.4.6",
     "react": "^19.3.0",
@@ -42,14 +42,14 @@
     "remark-gfm": "^4.0.1",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.3",
-    "vinext": "^1.0.0-beta.10"
+    "vinext": "^1.4.9"
   },
   "devDependencies": {
     "@babel/core": "^8.1.8",
     "@babel/preset-env": "^8.1.5",
     "@babel/preset-react": "^8.1.5",
     "@babel/preset-typescript": "^8.1.8",
-    "@biomejs/biome": "2.6.10",
+    "@biomejs/biome": "2.6.11",
     "@cloudflare/puppeteer": "^2.0.1",
     "@cloudflare/vite-plugin": "^1.72.0",
     "@tailwindcss/postcss": "^4",
@@ -71,10 +71,10 @@
     "shadcn": "^4.24.1",
     "tailwindcss": "^4",
     "ts-node": "^10.9.2",
-    "tw-animate-css": "^1.4.0",
+    "tw-animate-css": "^1.5.0",
     "typescript": "^5.9.3",
-    "vite": "^8.4.2",
-    "wrangler": "^4.173.1"
+    "vite": "^8.4.4",
+    "wrangler": "^4.176.0"
   },
   "optionalDependencies": {
     "lightningcss-linux-x64-gnu": "1.33.0"
