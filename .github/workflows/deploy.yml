@@ -52,8 +52,8 @@ jobs:
         run: npm ci
 
       # `vinext-cloudflare deploy` runs the production build itself and then
-      # hands dist/server/wrangler.json to wrangler, which authenticates from
-      # these two environment variables.
+      # runs `cf deploy --prebuilt`, which authenticates from these two
+      # environment variables.
       - name: Build and deploy Worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

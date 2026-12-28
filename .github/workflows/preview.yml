@@ -45,21 +45,18 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # vinext emits the resolved config, `previews` block included, to
-      # dist/server/wrangler.json. `vinext-cloudflare deploy --preview` targets
-      # a Wrangler environment rather than Worker Previews, so build and call
-      # `wrangler preview` directly.
-      - name: Build app
-        run: npm run build
+      - name: Generate assistant content
+        run: npm run generate:assistant-content
 
+      # Builds with `ctx.isPreview` set in cloudflare.config.ts, then uploads.
       - id: app
         name: Create or update app Preview
         run: |
           set -o pipefail
-          output="$(npx wrangler preview --config dist/server/wrangler.json --name "$PREVIEW_NAME" --message "${{ github.event.pull_request.head.sha }}" --json)"
+          output="$(npx cf previews deploy --preview-name "$PREVIEW_NAME")"
           printf '%s\n' "$output"
-          # Wrangler prints its module table to stdout ahead of the JSON.
-          url="$(printf '%s\n' "$output" | sed -n '/^{/,$p' | jq -er '.preview.urls[0]')"
+          # Build output can reach stdout ahead of the JSON result.
+          url="$(printf '%s\n' "$output" | sed -n '/^{/,$p' | jq -er '.preview_urls[0]')"
           echo "url=$url" >> "$GITHUB_OUTPUT"
 
       - name: Comment Preview URL
@@ -94,4 +91,4 @@ jobs:
       # the failed step shows as a warning instead of failing the run.
       - name: Delete app Preview
         continue-on-error: true
-        run: npx wrangler preview delete --name "$PREVIEW_NAME" --skip-confirmation
+        run: npx cf previews delete "$PREVIEW_NAME" --worker acolyte --force
