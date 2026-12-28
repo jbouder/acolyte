@@ -8,7 +8,7 @@ export async function POST(request: NextRequest) {
     const { url, wcagLevel = 'AA' } = await request.json();
 
     // Cloudflare Browser Rendering supplies the headless browser via the
-    // BROWSER binding declared in wrangler.jsonc.
+    // BROWSER binding declared in cloudflare.config.ts.
     const report = await checkAccessibility(env.BROWSER, url, wcagLevel);
     return NextResponse.json(report);
   } catch (error) {

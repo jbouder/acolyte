@@ -84,7 +84,7 @@ export async function checkAccessibility(
 
   if (!browser) {
     throw new ToolError(
-      'Browser Rendering is unavailable. Check the BROWSER binding in wrangler.jsonc.',
+      'Browser Rendering is unavailable. Check the BROWSER binding in cloudflare.config.ts.',
       503,
     );
   }

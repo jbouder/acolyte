@@ -2,20 +2,20 @@
 
 Acolyte runs on **Cloudflare Workers**. The Next.js App Router source is built by
 [vinext](https://github.com/cloudflare/vinext) (Next.js on Vite) and deployed
-with Wrangler to a Worker named `acolyte`.
+with the Cloudflare CLI (`cf`) to a Worker named `acolyte`.
 
 ## Commands
 
 ```bash
 npm run dev      # vinext dev server
-npm run build    # production build -> dist/client + dist/server
-npm run start    # run the built Worker locally via wrangler dev
+npm run build    # production build -> .cloudflare/output
+npm run start    # run the built Worker locally via vite preview
 npm run deploy   # build + deploy to Cloudflare
 ```
 
 `npm run deploy` runs `vinext-cloudflare deploy`, which performs its own
-production build and then hands the generated `dist/server/wrangler.json` to
-Wrangler.
+production build and then runs `cf deploy --prebuilt` on the Build Output in
+`.cloudflare/output`.
 
 ## Continuous deployment
 
@@ -41,29 +41,30 @@ deletes it. Previews run under the `acolyte` Worker without touching its
 production deployment, and use the same two repository secrets as the deploy. Fork and Dependabot PRs are
 skipped because they do not receive those secrets.
 
-Previews do not inherit vars, bindings or secrets, so `wrangler.jsonc` repeats
-what a Preview needs in its `previews` block. Preview URLs are public.
+Previews do not inherit vars, bindings or secrets, so `cloudflare.config.ts`
+declares them for both and branches on `ctx.isPreview` where a Preview differs.
+Preview URLs are public.
 
 To create one by hand (defaults to the current branch name):
 
 ```bash
-npm run build && npx wrangler preview --config dist/server/wrangler.json
+npx cf previews deploy
 ```
 
 ## Configuration
 
-`wrangler.jsonc` is the source of truth for the Worker. Notable entries:
+`cloudflare.config.ts` is the source of truth for the Worker. Notable entries:
 
-- `main: vinext/server/fetch-handler` — the vinext Worker entrypoint.
-- `assets` — static output from `dist/client`, served ahead of the Worker.
-- `compatibility_flags: ["nodejs_compat"]` — required by vinext.
-- `browser` — the Browser Rendering binding (see below).
+- `entrypoint: vinext/server/fetch-handler` — the vinext Worker entrypoint.
+- `assets` — static output from the build, served ahead of the Worker.
+- `compatibilityFlags: ['nodejs_compat']` — required by vinext.
+- `env.BROWSER` — the Browser Rendering binding (see below).
 
-Custom domains are not configured yet. To add one, put a `routes` entry in
-`wrangler.jsonc`:
+Custom domains are not configured yet. To add one, put a `domains` entry on
+`worker` in `cloudflare.config.ts`:
 
-```jsonc
-"routes": [{ "pattern": "acolyte.example.com", "custom_domain": true }]
+```ts
+domains: ['acolyte.example.com'],
 ```
 
 The zone must live in the same Cloudflare account; DNS records are created on
@@ -82,7 +83,7 @@ Check the current size without deploying:
 
 ```bash
 npm run build
-npx wrangler deploy --dry-run --config dist/server/wrangler.json
+npx cf deploy --prebuilt --dry-run
 ```
 
 ## Accessibility Checker — Browser Rendering
@@ -92,25 +93,24 @@ headless Chrome through [Cloudflare Browser
 Rendering](https://developers.cloudflare.com/browser-rendering/) and runs
 axe-core against the target page.
 
-It uses the `BROWSER` binding declared in `wrangler.jsonc`:
+It uses the `BROWSER` binding declared in `cloudflare.config.ts`:
 
-```jsonc
-"browser": {
-  "binding": "BROWSER",
-  "remote": true
-}
+```ts
+BROWSER: bindings.browser({ dev: { remote: true } }),
 ```
 
 `remote: true` makes local development talk to a real headless browser in
 Cloudflare rather than a stub, so `npm run dev` and `npm run start` behave the
-same as production. It has no effect on a deployed Worker.
+same as production. It has no effect on a deployed Worker. Both commands need
+Cloudflare credentials for this: run `npx cf auth login` once, or set
+`CLOUDFLARE_API_TOKEN`. `cf` does not reuse a Wrangler login.
 
 The binding is typed in `cloudflare-env.d.ts`. That file is hand-written on
-purpose — `wrangler types` generates a `worker-configuration.d.ts` that declares
+purpose — the build generates a `.cloudflare/types/index.d.ts` that declares
 the whole workerd runtime globally, which replaces the DOM's `Request`/`Response`
 and breaks every client component that calls `res.json()`. Acolyte is mostly
 browser code, so the DOM types win and only the bindings actually used are
-declared by hand. Add new bindings to both `wrangler.jsonc` and
+declared by hand. Add new bindings to both `cloudflare.config.ts` and
 `cloudflare-env.d.ts`.
 
 ### Limits
@@ -129,7 +129,7 @@ navigation is capped at 20s to stay inside the 60s instance timeout.
 ### Troubleshooting
 
 - **503 "Browser Rendering is unavailable"** — the `BROWSER` binding is missing.
-  Confirm it is in `wrangler.jsonc` and redeploy.
+  Confirm it is in `cloudflare.config.ts` and redeploy.
 - **408 timeouts** — the target site is slow or blocks headless Chrome. The
   route waits for `networkidle2` with a 20s cap.
 - **Errors under load** — you are likely at the concurrent-browser limit. Free
@@ -138,5 +138,5 @@ navigation is capped at 20s to stay inside the 60s instance timeout.
 Live logs for a deployed Worker:
 
 ```bash
-npx wrangler tail acolyte
+npx cf observability tail --worker acolyte
 ```
